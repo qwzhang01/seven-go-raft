@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: yuexia-backend
+
+  profiles:
+    active: dev
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 600000
+      connection-timeout: 30000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+  data:
+    redis:
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+
+  sql:
+    init:
+      mode: never
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+logging:
+  level:
+    com.yuexia: DEBUG
+    org.springframework.security: WARN
+
+app:
+  llm:
+    protocol: openai  # openai | anthropic
+    base-url: https://api.openai.com/v1
+    api-key: ${LLM_API_KEY:}
+    model-free: gpt-4o-mini
+    model-paid: gpt-4o
+  security:
+    jwt-secret: ${JWT_SECRET:yuexia-dev-secret-change-in-production}
+    jwt-expiration-ms: 86400000
+    content-moderation:
+      enabled: true
+  chat:
+    free-daily-limit: 30
+    max-response-tokens: 300
+    context-window-rounds: 20
+    summary-threshold-rounds: 15
+    auto-summary: true

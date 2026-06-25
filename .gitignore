@@ -1,0 +1,36 @@
+# ── 环境变量与本地敏感配置（切勿提交真实凭据）──
+.env
+.env.local
+**/application-dev.yml
+**/application-local.yml
+**/application-prod.yml
+
+# ── 后端构建产物 ──
+backend/build/
+backend/.gradle/
+backend/out/
+backend/bin/
+
+# ── 前端构建产物 ──
+frontend/build/
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+
+# ── 日志 ──
+*.log
+**/logs/
+
+# ── IDE ──
+.idea/
+.vscode/
+*.iml
+
+# ── 系统文件 ──
+.DS_Store
+Thumbs.db
+
+# ── 开发期临时素材（截图等，不入开源仓库）──
+/assets/
+*.copilot-ut/
+Simulator Screenshot*.png

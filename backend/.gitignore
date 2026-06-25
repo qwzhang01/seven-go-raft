@@ -1,0 +1,25 @@
+# ── 构建产物 ──
+build/
+.gradle/
+out/
+bin/
+
+# ── IDE ──
+.idea/
+*.iml
+.vscode/
+
+# ── 日志 ──
+*.log
+logs/
+
+# ── 环境变量与本地配置（含敏感信息，切勿提交）──
+.env
+.env.local
+.env.docker
+application-dev.yml
+application-local.yml
+application-prod.yml
+src/main/resources/application-dev.yml
+src/main/resources/application-local.yml
+src/main/resources/application-prod.yml

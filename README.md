@@ -1,194 +1,239 @@
-# Raft 共识算法实现
+<div align="center">
 
-一个生产级别的 Raft 共识算法 Go 语言实现，灵感来源于 [MIT 6.824 分布式系统课程](https://pdos.csail.mit.edu/6.824/)。
+# 月下 · Under Moonlight
 
-[![Go Report Card](https://goreportcard.com/badge/github.com/raft-go/raft)](https://goreportcard.com/report/github.com/raft-go/raft)
-[![GoDoc](https://godoc.org/github.com/raft-go/raft?status.svg)](https://godoc.org/github.com/raft-go/raft)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**月下有酒，陪你天涯一味**
 
-## 特性
+一款基于大语言模型的 AI 角色情感陪伴应用，用户可与多位性格各异的虚拟角色进行沉浸式对话。
 
-- **完整的 Raft 实现**：领导者选举、日志复制、安全保证
-- **日志压缩**：支持快照以实现高效状态管理
-- **快速日志追赶**：优化的回溯机制，实现快速跟随者同步
-- **可配置超时**：可自定义的选举和心跳间隔
-- **简洁的 API**：易于集成到您的分布式系统中
-- **完善的测试**：遵循 MIT 6.824 模式的全面测试套件
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Backend](https://img.shields.io/badge/backend-Spring%20Boot%203-6DB33F.svg)](#后端-backend)
+[![Frontend](https://img.shields.io/badge/frontend-Flutter-02569B.svg)](#前端-frontend)
+[![Java](https://img.shields.io/badge/Java-17-orange.svg)](#)
+[![Dart](https://img.shields.io/badge/Dart-3.2+-0175C2.svg)](#)
 
-## 架构
+</div>
+
+---
+
+## 项目简介
+
+**月下** 是一个完整的 AI 角色陪伴聊天应用，包含 **Flutter 跨平台前端** 与 **Spring Boot 后端**，对接 OpenAI / Anthropic 兼容协议的大语言模型，实现角色对话、关系养成、记忆系统、订阅付费等完整业务闭环。
+
+本仓库为 MVP（最小可行产品）版本，作为学习与参考用途开源，适合用于了解：
+
+- 如何用 LLM 构建有「人设」「记忆」「关系」的角色陪伴产品
+- Spring Boot + MyBatis-Plus 的分层后端工程实践
+- Flutter Repository-Provider 分层架构实践
+- 多协议 LLM 适配（OpenAI / Anthropic）的抽象设计
+
+> ⚠️ **声明**：本项目为技术演示与学习参考，不含任何真实用户数据。所有示例配置中的密钥、地址均为占位符，请在自有环境中替换为真实值。
+
+---
+
+## 功能特性
+
+| 模块 | 功能 |
+|------|------|
+| 🔐 认证 | 微信登录、手机号验证码登录、JWT Token 刷新 |
+| 💬 对话 | 多角色沉浸式聊天、场景化系统提示词、上下文窗口管理、自动摘要 |
+| 🎭 角色 | 多角色人设、角色状态文案、角色档案 |
+| ❤️ 关系 | 聊天达到条件可建立关系、关系等级、关系列表 |
+| 🧠 记忆 | 角色对用户的长期记忆、记忆条目增改删 |
+| 💎 订阅 | 免费额度限制、付费套餐、订单与支付回调 |
+| ⚙️ 设置 | 通知设置、隐私设置、个人资料 |
+| 🛡️ 安全 | 敏感词过滤、内容审核、消息举报 |
+| 🔔 推送 | 推送 Token 注册 |
+
+---
+
+## 技术栈
+
+### 后端 (Backend)
+
+| 类别 | 技术 | 版本 |
+|------|------|------|
+| 框架 | Spring Boot | 3.2.5 |
+| 语言 | Java | 17 |
+| ORM | MyBatis-Plus | 3.5.6 |
+| 数据库 | MySQL | 8.0 |
+| 缓存 | Redis | — |
+| 安全 | Spring Security + JWT (jjwt) | 0.12.5 |
+| 实时通信 | Spring WebSocket | — |
+| 构建工具 | Gradle (Kotlin DSL) | — |
+
+### 前端 (Frontend)
+
+| 类别 | 技术 | 版本 |
+|------|------|------|
+| 框架 | Flutter | SDK ≥3.2.0 |
+| 语言 | Dart | ≥3.2.0 |
+| 状态管理 | Provider + ChangeNotifier | ^6.1.1 |
+| 路由 | GoRouter | ^13.0.0 |
+| 动画 | flutter_animate | ^4.5.0 |
+| 内购 | in_app_purchase | ^3.1.13 |
+
+---
+
+## 目录结构
 
 ```
-raft/
-├── raft.go           # 主要 Raft 结构和初始化
-├── types.go          # 核心数据类型和配置
-├── election.go       # 领导者选举逻辑
-├── log.go            # 日志管理和复制
-├── rpc.go            # RPC 客户端/服务器基础设施
-├── rpc_handlers.go   # RPC 请求处理器
-├── persister.go      # 状态持久化
-├── util.go           # 工具函数
-└── raft_test.go      # 测试套件
-
-examples/
-└── kvstore/          # 示例：复制的键值存储
-
-cmd/
-├── raft-demo/        # 演示服务器
-└── raft-client/      # 演示客户端
+05-development/
+├── backend/                  # Spring Boot 后端
+│   ├── src/main/java/com/yuexia/
+│   │   ├── controller/       # REST 接口层（13 个 Controller）
+│   │   ├── service/          # 业务逻辑层（含 impl 实现 + LLM 协议适配）
+│   │   ├── mapper/           # MyBatis-Plus Mapper
+│   │   ├── entity/           # 数据库实体
+│   │   ├── dto/              # 数据传输对象
+│   │   ├── config/           # 配置类（Security / WebSocket / MyBatis 等）
+│   │   ├── security/         # JWT 认证
+│   │   ├── exception/        # 全局异常与错误码
+│   │   └── scheduler/        # 定时任务（每日额度重置等）
+│   ├── src/main/resources/
+│   │   ├── application.yml            # 主配置
+│   │   ├── application-dev.yml.example # 开发配置模板（复制后填入真实值）
+│   │   └── db/
+│   │       ├── init.sql      # 建表脚本
+│   │       └── seed.sql      # 种子数据（角色、场景等）
+│   ├── docs/
+│   │   ├── api-design.md     # 完整接口设计文档（34 个接口）
+│   │   ├── docker-deploy.md  # Docker 部署指南
+│   │   └── development-tasks.md
+│   ├── Dockerfile           # 后端镜像（多阶段构建 + 非 root）
+│   ├── docker-compose.yml   # MySQL + Redis + 后端 编排
+│   ├── .env.docker.example  # Docker 环境变量模板
+│   └── build.gradle.kts
+│
+└── frontend/                 # Flutter 前端
+    ├── lib/
+    │   ├── pages/            # 页面层
+    │   ├── widgets/          # 可复用组件
+    │   ├── providers/        # 状态管理
+    │   ├── data/repositories/# 数据仓库层
+    │   ├── services/         # API 客户端 / 错误处理
+    │   ├── models/           # 数据模型
+    │   └── theme/            # 设计系统（颜色/间距/字体 token）
+    └── pubspec.yaml
 ```
+
+---
 
 ## 快速开始
 
-### 安装
+### 方式一：Docker 一键启动后端（推荐）
+
+无需本地安装 MySQL / Redis / JDK，仅需 Docker。完整说明见 [后端 Docker 部署指南](./backend/docs/docker-deploy.md)：
 
 ```bash
-go get github.com/raft-go/raft
+cd backend
+
+# 1) 准备环境变量（至少填入 LLM_API_KEY / JWT_SECRET / DB_PASSWORD）
+cp .env.docker.example .env.docker
+
+# 2) 准备生产 profile 配置（纯占位，敏感值由环境变量注入）
+cp src/main/resources/application-prod.yml.example src/main/resources/application-prod.yml
+
+# 3) 一键构建并启动 MySQL + Redis + 后端（首次自动建表并导入种子数据）
+docker compose --env-file .env.docker up -d --build
 ```
 
-### 基本用法
+后端将运行在 `http://127.0.0.1:8080`，接口前缀 `/api`。前端为 Flutter App，需单独运行（见下方「启动前端」）。
 
-```go
-// 示例：创建 Raft 集群节点
-package main
+### 方式二：本地手动启动
 
-import "raft"
+#### 前置依赖
 
-func main() {
-    // 创建对等节点连接
-    peers := []*raft.ClientEnd{
-        raft.NewClientEnd("localhost:8000"),
-        raft.NewClientEnd("localhost:8001"),
-        raft.NewClientEnd("localhost:8002"),
-    }
+- JDK 17+
+- MySQL 8.0+
+- Redis
+- Flutter SDK 3.2+
+- 一个 OpenAI / Anthropic 兼容协议的 LLM API Key
 
-    // 创建持久化器和应用通道
-    persister := raft.NewPersister()
-    applyCh := make(chan raft.ApplyMsg, 100)
-
-    // 创建 Raft 实例
-    rf := raft.Make(peers, 0, persister, applyCh)
-    defer rf.Kill()
-
-    // 提交命令
-    index, term, isLeader := rf.Start("my-command")
-    if isLeader {
-        // 命令已提交，等待应用
-    }
-}
-```
-
-### 运行演示
-
-启动一个 3 节点集群：
+#### 1. 启动后端
 
 ```bash
-# 终端 1
-go run ./cmd/raft-demo -id 0 -peers "localhost:8000,localhost:8001,localhost:8002"
+cd backend
 
-# 终端 2
-go run ./cmd/raft-demo -id 1 -peers "localhost:8000,localhost:8001,localhost:8002"
+# 1) 初始化数据库
+mysql -u root -p < src/main/resources/db/init.sql
+mysql -u root -p yuexia < src/main/resources/db/seed.sql
 
-# 终端 3
-go run ./cmd/raft-demo -id 2 -peers "localhost:8000,localhost:8001,localhost:8002"
+# 2) 准备开发配置（复制模板后填入真实凭据）
+cp src/main/resources/application-dev.yml.example src/main/resources/application-dev.yml
+
+# 3) 通过环境变量注入敏感信息（推荐），或直接编辑 application-dev.yml
+export DB_PASSWORD=your-mysql-password
+export REDIS_PASSWORD=your-redis-password
+export LLM_API_KEY=your-llm-api-key
+
+# 4) 运行
+./gradlew bootRun
 ```
 
-### 运行测试
+后端默认监听 `http://127.0.0.1:8080`，接口基础路径 `/api`。
+
+#### 2. 启动前端
 
 ```bash
-go test -v ./raft/...
+cd frontend
+
+flutter pub get
+flutter run
 ```
 
-## API 参考
+> 前端默认连接 `http://127.0.0.1:8080/api`（见 `lib/services/api_client.dart`），可在应用内或常量中调整。Android 模拟器请使用 `10.0.2.2` 代替 `127.0.0.1`。
 
-### Raft 方法
+详细说明分别见 [`backend/README.md`](./backend/README.md) 与 [`frontend/README.md`](./frontend/README.md)。
 
-| 方法 | 描述 |
-|--------|-------------|
-| `Make(peers, me, persister, applyCh)` | 创建新的 Raft 实例 |
-| `Start(command)` | 提交命令（返回索引、任期、是否为领导者） |
-| `GetState()` | 获取当前任期和领导者状态 |
-| `GetLeaderId()` | 获取当前领导者 ID（未知时为 -1） |
-| `Snapshot(index, snapshot)` | 在给定索引处创建快照 |
-| `Kill()` | 关闭此 Raft 实例 |
+> 🛠️ 想在月下之上做定制开发？请阅读 [**二次开发指南** `SECONDARY_DEVELOPMENT.md`](./SECONDARY_DEVELOPMENT.md)，内含后端新增模块、接入新 LLM 协议、前端新增页面的完整实战步骤。
 
-### ApplyMsg 结构
+---
 
-命令通过 `applyCh` 通道应用：
+## 配置说明
 
-```
-ApplyMsg {
-    CommandValid bool        // true 表示命令，false 表示快照
-    Command      interface{} // 要应用的命令
-    CommandIndex int         // 日志索引
-    CommandTerm  int         // 命令的任期
+所有敏感配置均通过环境变量注入，**不要将真实凭据写入提交到仓库的文件**：
 
-    SnapshotValid bool   // true 表示快照
-    Snapshot      []byte // 快照数据
-    SnapshotTerm  int
-    SnapshotIndex int
-}
-```
+| 环境变量 | 说明 | 默认值 |
+|----------|------|--------|
+| `DB_HOST` / `DB_PORT` / `DB_NAME` | MySQL 连接 | `127.0.0.1` / `3306` / `yuexia` |
+| `DB_USERNAME` / `DB_PASSWORD` | MySQL 账号密码 | `root` / 空 |
+| `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | Redis 连接 | `127.0.0.1` / `6379` / 空 |
+| `LLM_BASE_URL` | LLM 服务地址 | `https://api.openai.com/v1` |
+| `LLM_API_KEY` | LLM API 密钥 | 空（必填） |
+| `LLM_MODEL_FREE` / `LLM_MODEL_PAID` | 免费/付费模型名 | `gpt-4o-mini` / `gpt-4o` |
+| `JWT_SECRET` | JWT 签名密钥 | 开发默认值（生产必须替换） |
 
-### 配置示例
+---
 
-```
-Config {
-    ElectionTimeoutMin:      150 * time.Millisecond,
-    ElectionTimeoutMax:      300 * time.Millisecond,
-    HeartbeatInterval:       50 * time.Millisecond,
-    MaxLogEntriesPerRequest: 100,
-}
-```
+## 文档导航
 
-## 设计决策
+| 文档 | 说明 |
+|------|------|
+| [架构文档](./docs/architecture.md) | 系统架构、分层、认证/对话/关系流程图 |
+| [未来规划 Roadmap](./ROADMAP.md) | 记忆系统、角色打磨、场景扩展的演进方向 |
+| [二次开发指南](./SECONDARY_DEVELOPMENT.md) | 如何在月下之上构建你自己的产品 |
+| [接口设计](./backend/docs/api-design.md) | 完整 34 个 REST 接口（请求/响应/错误码/枚举） |
+| [Docker 部署](./backend/docs/docker-deploy.md) | 一键容器化部署后端 |
+| [后端 README](./backend/README.md) | 后端工程结构与启动 |
+| [前端 README](./frontend/README.md) | 前端架构与设计系统 |
+| [贡献指南](./CONTRIBUTING.md) | 如何参与贡献 |
+| [安全政策](./SECURITY.md) | 漏洞报告与安全最佳实践 |
+| [行为准则](./CODE_OF_CONDUCT.md) | 社区行为规范 |
+| [更新日志](./CHANGELOG.md) | 版本变更记录 |
 
-### 领导者选举
+---
 
-- 随机化选举超时（默认 150-300ms）以减少分裂投票
-- 未实现预投票阶段（保持与原始 Raft 论文的简单性）
-- 在收到有效的 AppendEntries 时重置选举计时器
+## 贡献指南
 
-### 日志复制
+欢迎提交 Issue 与 Pull Request，详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
-- 批量日志条目以提高效率（可配置每个 RPC 的最大条目数）
-- 快速回溯：发生冲突时，跟随者返回冲突任期的第一个索引
-- 领导者仅提交自己任期内的条目（安全要求）
+## 开源协议
 
-### 持久化
+本项目基于 [MIT License](./LICENSE) 开源。
 
-- 在响应 RPC 之前持久化状态
-- Raft 状态和快照的原子保存
-- 使用 Gob 编码进行序列化
+---
 
-### 快照
-
-- 服务驱动的快照（服务决定何时创建快照）
-- InstallSnapshot RPC 用于慢速跟随者
-- 条件快照安装以处理竞态条件
-
-## 与其他实现的比较
-
-| 特性 | 本实现 | etcd/raft | hashicorp/raft |
-|---------|---------------------|-----------|----------------|
-| 语言 | Go | Go | Go |
-| RPC | net/rpc | 自定义 | 自定义 |
-| 预投票 | 否 | 是 | 是 |
-| 学习者节点 | 否 | 是 | 是 |
-| 领导权转移 | 否 | 是 | 是 |
-| 复杂度 | 低 | 高 | 高 |
-
-本实现优先考虑清晰度和正确性而非高级功能，非常适合学习和较小规模的部署。
-
-## 参考资料
-
-- [寻找一种可理解的共识算法（Raft 论文）](https://raft.github.io/raft.pdf)
-- [MIT 6.824 分布式系统](https://pdos.csail.mit.edu/6.824/)
-- [Raft 可视化](https://raft.github.io/)
-
-## 贡献
-
-欢迎贡献！请阅读我们的贡献指南并提交拉取请求。
-
-## 许可证
-
-MIT 许可证 - 详见 [LICENSE](LICENSE) 文件。
+<div align="center">
+<sub>月下有酒，陪你天涯一味 🌙</sub>
+</div>

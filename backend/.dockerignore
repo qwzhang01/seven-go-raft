@@ -1,0 +1,14 @@
+build/
+.gradle/
+.idea/
+*.iml
+out/
+bin/
+logs/
+*.log
+.env
+.env.docker
+docs/
+# 仅排除含真实凭据的本地配置；application-prod.yml 用 ${ENV} 占位，需进镜像
+src/main/resources/application-dev.yml
+src/main/resources/application-local.yml
